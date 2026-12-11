@@ -3,7 +3,9 @@
 Run after `python -m src.train`, from the project root:  python -m src.evaluate
 """
 import json
-from pathlib import Path
+from datetime import date
+
+import pandas as pd
 
 import joblib
 import matplotlib
@@ -94,6 +96,26 @@ def plot_roc_pr(y_true, proba, threshold, path):
     plt.close(fig)
 
 
+def plot_shap_summary(bundle, X_test, path):
+    """Global view: mean |SHAP| per form field on the test set (one-hot columns added back together)."""
+    from src.explain import LABELS, field_of, make_explainer
+    explainer, prep = make_explainer(bundle), bundle["pipeline"][:-1]
+    sv = explainer(prep.transform(X_test)).values
+    if sv.ndim == 3:
+        sv = sv[:, :, 1]
+    fields = [field_of(c) for c in prep.get_feature_names_out()]
+    per_field = pd.DataFrame(sv, columns=fields).T.groupby(level=0).sum().T   # per patient, per field
+    imp = per_field.abs().mean().sort_values()
+    fig, ax = plt.subplots(figsize=(7, 5))
+    ax.barh([LABELS[f] for f in imp.index], imp.values, color=BLUE, height=0.6)
+    ax.set(title="What the model relies on (test set)", xlabel="Mean |SHAP| (change in predicted probability)")
+    ax.grid(axis="x", alpha=0.3)
+    ax.spines[["top", "right"]].set_visible(False)
+    fig.tight_layout()
+    fig.savefig(path, dpi=150)
+    plt.close(fig)
+
+
 def main():
     X_train, X_test, y_train, y_test = get_split(load_clean())
     name = pick_model()
@@ -132,8 +154,12 @@ def main():
                "test_default_0.5": at_default, "test_tuned": at_tuned, "test_by_sex": by_sex,
                "test_size": len(y_test)}
     METRICS_JSON.write_text(json.dumps(metrics, indent=2))
-    joblib.dump({"pipeline": pipe, "threshold": threshold, "high_risk": HIGH_RISK, "features": FEATURES,
-                 "model_name": name}, MODEL_PATH)
+    # SHAP background: 100 training patients that define the "average patient" for explanations.
+    background = pipe[:-1].transform(X_train.sample(100, random_state=42))
+    bundle = {"pipeline": pipe, "threshold": threshold, "high_risk": HIGH_RISK, "features": FEATURES,
+              "model_name": name, "model_version": date.today().isoformat(), "background": background}
+    joblib.dump(bundle, MODEL_PATH)
+    plot_shap_summary(bundle, X_test, FIG_DIR / "shap_summary.png")
 
     print(f"Default 0.50 -> recall {at_default['recall']:.3f}, precision {at_default['precision']:.3f}")
     print(f"Tuned {threshold:.2f} -> recall {at_tuned['recall']:.3f}, precision {at_tuned['precision']:.3f}")

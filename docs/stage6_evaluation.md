@@ -103,6 +103,10 @@ The test results are close to the cross-validation results (recall 0.92 vs 0.90,
 | `high_risk` | 0.60 |
 | `features` | the 13 input columns, in order |
 | `model_name` | `"random_forest"` |
+| `model_version` | the date the model was built |
+| `background` | 100 preprocessed training patients: the "average patient" that SHAP explanations compare against |
+
+The script also saves `reports/figures/shap_summary.png`, which shows how much each form field moves the prediction on average across the test set.
 
 The app (Stage 7) loads this one file. The threshold travels together with the model, so the two can never get out of sync.
 

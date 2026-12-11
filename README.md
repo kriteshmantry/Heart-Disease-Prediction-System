@@ -1,21 +1,136 @@
 # Heart Disease Prediction System
 
-Predicts heart disease risk from 13 patient measurements using the UCI Heart Disease dataset (920 patients), compares Logistic Regression, Random Forest and XGBoost with a recall-first evaluation, and serves the best model in a Streamlit app with SHAP explanations and PostgreSQL-backed prediction logging.
+Estimates a patient's risk of heart disease from 13 routine clinical measurements. It uses the UCI Heart Disease dataset (920 patients, 4 hospitals) and compares Logistic Regression, Random Forest and XGBoost with **recall-first** evaluation: missing a sick patient costs more than a false alarm. The final model:
 
-**Stack:** Python · Pandas · scikit-learn · XGBoost · SHAP · PostgreSQL · SQLAlchemy · Streamlit
+- catches **92% of sick patients** on a held-out test set (ROC-AUC 0.91)
+- explains each prediction with **SHAP**
+- logs every prediction to **PostgreSQL**
 
-> Work in progress. See [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md) for the full plan.
+**Stack:** Python · Pandas · scikit-learn · XGBoost · SHAP · PostgreSQL · SQLAlchemy · Streamlit · Docker · pytest
 
-## Setup
+> The Streamlit app is in progress; [docs/app_blueprint.md](docs/app_blueprint.md) describes it. The data pipeline, model, explanations and database layer are complete and tested.
 
+---
+
+## Results
+
+### Model comparison: 5-fold cross-validation on the training set (734 patients)
+
+| Model | F2 | Recall | Precision | ROC-AUC | Accuracy |
+|---|---|---|---|---|---|
+| Logistic Regression | 0.835 ± 0.022 | 0.842 | 0.809 | 0.873 | 0.800 |
+| **Random Forest** | **0.855 ± 0.021** | **0.867** | 0.810 | 0.873 | 0.812 |
+| XGBoost | 0.839 ± 0.027 | 0.847 | 0.807 | 0.874 | 0.802 |
+
+Models were ranked by **F2**, which weights recall twice as much as precision. Random Forest was chosen *before* the test set was used.
+
+### Final model on the untouched test set (184 patients)
+
+The decision threshold was tuned to **0.45** using out-of-fold predictions on the training set only, aiming for 90% recall.
+
+| | Threshold 0.50 | **Tuned 0.45** |
+|---|---|---|
+| Recall | 0.873 | **0.922** |
+| Precision | 0.824 | 0.790 |
+| Missed sick patients | 13 | **8** |
+| False alarms | 19 | 25 |
+| ROC-AUC | 0.907 | 0.907 |
+
+![Confusion matrices](reports/figures/confusion_matrix.png)
+![ROC and precision-recall curves](reports/figures/roc_pr_curves.png)
+
+### What the model relies on (SHAP)
+
+![SHAP feature importance](reports/figures/shap_summary.png)
+
+Chest pain type, exercise-induced angina, max heart rate and ST depression drive most predictions. This matches what the exploratory analysis found. Cholesterol and blood pressure matter much less in this dataset.
+
+---
+
+## How it works
+
+```
+Kaggle CSV ──► PostgreSQL (patients_raw) ──► clean() ──► stratified 80/20 split
+                                                              │
+                            ┌─────────────────────────────────┘
+                            ▼
+   Pipeline: impute → scale / one-hot → model      (fit inside each CV fold: no leakage)
+                            │
+   GridSearchCV × 3 models, ranked by F2  ──►  Random Forest
+                            │
+   Threshold tuned on out-of-fold probabilities  ──►  0.45
+                            │
+   One-time test on the held-out 20%  ──►  model.joblib (+ threshold + SHAP background)
+                            │
+   App: form ──► probability + risk band + SHAP + suggestions ──► PostgreSQL (predictions)
+```
+
+**Data decisions worth knowing:**
+- **Combining 4 hospitals and recoding.** The source file has 920 patients from 4 hospitals with text categories. They are mapped to the numeric codes of the classic 303-row Cleveland format. Cholesterol and blood pressure values of `0` are really missing and are treated as such. 2 duplicate rows are dropped.
+- **No hospital or "was-missing" features.** The hospital column, and flags marking missing values, are deliberately left out. Missingness mostly identifies *which hospital* a patient came from: the Swiss hospital has 100% missing cholesterol and 93% disease. A model using it would learn the hospital, not the patient.
+- **Risk bands:** Low below 0.45, Moderate from 0.45 to 0.60, High at 0.60 and above. Every patient the model flags is shown as at least Moderate.
+- **Limitation:** only 194 of the 918 patients are women. Test recall for women was 7 of 8: too few cases to judge fairly.
+
+Each stage is explained in detail in [`docs/`](docs/):
+- [feature dictionary](docs/feature_dictionary.md)
+- [cleaning & preprocessing cheatsheet](docs/cleaning_preprocessing_cheatsheet.md)
+- [training](docs/stage5_training.md)
+- [evaluation](docs/stage6_evaluation.md)
+- [app blueprint](docs/app_blueprint.md)
+
+The exploratory analysis is in [notebooks/01_eda.ipynb](notebooks/01_eda.ipynb).
+
+---
+
+## Project structure
+
+```
+src/
+  db.py            SQLAlchemy engine + `predictions` table (CHECK constraints) + log_prediction()
+  load_data.py     CSV → PostgreSQL `patients_raw`
+  preprocess.py    clean(), feature groups, ColumnTransformer
+  train.py         GridSearchCV for LR / RF / XGBoost → reports/cv_results.json
+  evaluate.py      model choice, threshold tuning, test set, SHAP summary → models/model.joblib
+  explain.py       per-patient SHAP contributions, grouped back to the 13 form fields
+  suggestions.py   risk bands + rule-based wellness tips
+tests/             pytest suite (29 tests)
+notebooks/         EDA
+reports/           metrics JSON + figures
+docs/              stage-by-stage explanations
+```
+
+---
+
+## Run it yourself
+
+**1. Environment and database** (needs Python 3.12+ and Docker)
 ```powershell
 python -m venv .venv
 .venv\Scripts\Activate.ps1
 pip install -r requirements.txt
-copy .env.example .env   # then set your Postgres password
-docker run --name hdp-postgres -e POSTGRES_PASSWORD=<password> -e POSTGRES_DB=hdp -p 5432:5432 -d postgres:16
+copy .env.example .env   # then set your Postgres password in .env
+docker run --name hdp-postgres -e POSTGRES_PASSWORD=<password> -e POSTGRES_DB=hdp -p 5432:5432 -v hdp-pgdata:/var/lib/postgresql/data -d postgres:16
 ```
+
+**2. Data.** Download `heart_disease_uci.csv` from [Kaggle](https://www.kaggle.com/datasets/redwankarimsony/heart-disease-data) into `data/raw/`.
+
+**3. Pipeline**
+```powershell
+python -m src.load_data     # CSV → Postgres
+python -m src.preprocess    # cleaned CSV → data/processed/
+python -m src.train         # cross-validated comparison
+python -m src.evaluate      # final model, threshold, test results, figures
+pytest -q
+```
+
+Without Postgres, the project falls back to a local SQLite file (`hdp.db`).
+
+---
+
+## Dataset
+
+UCI Heart Disease (Janosi, Steinbrunn, Pfisterer, Detrano, 1988): [UCI repository](https://archive.ics.uci.edu/ml/datasets/Heart+Disease), via [Kaggle](https://www.kaggle.com/datasets/redwankarimsony/heart-disease-data). Patients come from Cleveland, Hungary, Switzerland and Long Beach VA. The target is any angiographic disease (`num > 0`).
 
 ## Disclaimer
 
-Educational project only. Not a medical device; do not use it for medical decisions.
+Educational project only. This is not a medical device; do not use it for medical decisions or diagnosis. Consult a licensed healthcare professional.
