@@ -1,0 +1,125 @@
+{
+  "train_size": 734,
+  "test_size": 184,
+  "cv_folds": 5,
+  "selected_by": "f2",
+  "models": {
+    "logistic_regression": {
+      "best_params": {
+        "model__C": 10.0,
+        "missing_flags": false
+      },
+      "cv": {
+        "f2": {
+          "mean": 0.8347,
+          "std": 0.0223
+        },
+        "recall": {
+          "mean": 0.8424,
+          "std": 0.0197
+        },
+        "precision": {
+          "mean": 0.8088,
+          "std": 0.058
+        },
+        "f1": {
+          "mean": 0.8242,
+          "std": 0.0342
+        },
+        "roc_auc": {
+          "mean": 0.8731,
+          "std": 0.0445
+        },
+        "accuracy": {
+          "mean": 0.7998,
+          "std": 0.0457
+        }
+      },
+      "missing_flag_experiment": {
+        "best_f2_without_flags": 0.8347,
+        "best_f2_with_flags": 0.8482
+      },
+      "configs_tried": 8,
+      "seconds": 5.0
+    },
+    "random_forest": {
+      "best_params": {
+        "model__max_depth": 8,
+        "model__min_samples_leaf": 5,
+        "missing_flags": false
+      },
+      "cv": {
+        "f2": {
+          "mean": 0.8545,
+          "std": 0.0207
+        },
+        "recall": {
+          "mean": 0.867,
+          "std": 0.0179
+        },
+        "precision": {
+          "mean": 0.8099,
+          "std": 0.0469
+        },
+        "f1": {
+          "mean": 0.8369,
+          "std": 0.03
+        },
+        "roc_auc": {
+          "mean": 0.8725,
+          "std": 0.0484
+        },
+        "accuracy": {
+          "mean": 0.812,
+          "std": 0.0397
+        }
+      },
+      "missing_flag_experiment": {
+        "best_f2_without_flags": 0.8545,
+        "best_f2_with_flags": 0.8524
+      },
+      "configs_tried": 18,
+      "seconds": 5.5
+    },
+    "xgboost": {
+      "best_params": {
+        "model__learning_rate": 0.03,
+        "model__max_depth": 2,
+        "model__n_estimators": 200,
+        "missing_flags": false
+      },
+      "cv": {
+        "f2": {
+          "mean": 0.8385,
+          "std": 0.0267
+        },
+        "recall": {
+          "mean": 0.8472,
+          "std": 0.0302
+        },
+        "precision": {
+          "mean": 0.8075,
+          "std": 0.0405
+        },
+        "f1": {
+          "mean": 0.8262,
+          "std": 0.0278
+        },
+        "roc_auc": {
+          "mean": 0.8739,
+          "std": 0.0436
+        },
+        "accuracy": {
+          "mean": 0.8024,
+          "std": 0.0345
+        }
+      },
+      "missing_flag_experiment": {
+        "best_f2_without_flags": 0.8385,
+        "best_f2_with_flags": 0.8408
+      },
+      "configs_tried": 24,
+      "seconds": 4.6
+    }
+  }
+}
