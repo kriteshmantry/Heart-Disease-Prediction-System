@@ -1,0 +1,70 @@
+{
+  "model": "random_forest",
+  "target_recall": 0.9,
+  "threshold": 0.4478,
+  "risk_bands": {
+    "low": "< 0.45",
+    "moderate": "0.45 - 0.60",
+    "high": ">= 0.60"
+  },
+  "out_of_fold_train": {
+    "threshold": 0.4478,
+    "recall": 0.9015,
+    "precision": 0.7705,
+    "f1": 0.8309,
+    "f2": 0.8718,
+    "accuracy": 0.797,
+    "roc_auc": 0.8724,
+    "confusion": {
+      "tn": 219,
+      "fp": 109,
+      "fn": 40,
+      "tp": 366
+    }
+  },
+  "test_default_0.5": {
+    "threshold": 0.5,
+    "recall": 0.8725,
+    "precision": 0.8241,
+    "f1": 0.8476,
+    "f2": 0.8624,
+    "accuracy": 0.8261,
+    "roc_auc": 0.9065,
+    "confusion": {
+      "tn": 63,
+      "fp": 19,
+      "fn": 13,
+      "tp": 89
+    }
+  },
+  "test_tuned": {
+    "threshold": 0.4478,
+    "recall": 0.9216,
+    "precision": 0.7899,
+    "f1": 0.8507,
+    "f2": 0.8918,
+    "accuracy": 0.8207,
+    "roc_auc": 0.9065,
+    "confusion": {
+      "tn": 57,
+      "fp": 25,
+      "fn": 8,
+      "tp": 94
+    }
+  },
+  "test_by_sex": {
+    "female": {
+      "patients": 35,
+      "with_disease": 8,
+      "recall": 0.875,
+      "precision": 0.6364
+    },
+    "male": {
+      "patients": 149,
+      "with_disease": 94,
+      "recall": 0.9255,
+      "precision": 0.8056
+    }
+  },
+  "test_size": 184
+}
