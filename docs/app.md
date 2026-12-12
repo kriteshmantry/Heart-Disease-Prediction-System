@@ -20,6 +20,7 @@ streamlit run app.py      # from the project root, then open http://localhost:85
 | `app.py` | Entry point. Sets up the page, loads the stylesheet, adds the top navigation, and shows the disclaimer and credit on every page. |
 | `app_pages/check.py` | The risk check page: the form, the result, and the optional technical breakdown. |
 | `app_pages/how_it_works.py` | The technical page. Every number on it is read from `reports/metrics.json` and `reports/cv_results.json`. |
+| `src/ecg.py` | Draws the illustrative ECG strips as SVG. |
 | `app_pages/style.css` | The few styles the theme can't set: condensed headings, the ECG-paper header, and the risk monitor. |
 | `.streamlit/config.toml` | The theme: colours, font, borders and corner radius. |
 | `tests/test_app.py` | Runs the app headlessly with Streamlit's `AppTest`. |
@@ -39,6 +40,42 @@ The app uses the same visual identity as the website, so the two read as one pro
 The theme is set in `.streamlit/config.toml`. The extra styles live in one small CSS file.
 
 The ECG trace is drawn with CSS rather than inline SVG, because `st.html` removes SVG elements when it cleans up HTML.
+
+---
+
+## The ECG, illustrated
+
+Each result includes two ECG strips drawn from the values entered. They show what the ECG-related fields look like on a real trace. They are drawings, not the patient's ECG, and the caption says so.
+
+**They are drawn to the real ECG scale,** so they can be read the way a clinician reads paper:
+- The paper runs at **25 mm per second**. One small square is 0.04 s wide and one large square is 0.2 s wide.
+- The gain is **10 mm per millivolt**. One small square is 0.1 mV tall.
+- Each strip starts with the standard **1 mV calibration pulse**: a step 10 mm tall and 5 mm wide.
+- Each strip is 4 seconds long.
+
+**The rest strip** uses *Resting ECG* (`restecg`):
+
+| Code | What's drawn |
+|---|---|
+| 0 Normal | A normal P wave, QRS spike and T wave |
+| 1 ST-T wave abnormality | The ST segment sits 0.5 mm low and the T wave is upside down |
+| 2 Left ventricular hypertrophy | Extra-tall R spikes and deep S waves from a thickened heart wall |
+
+The data has no resting heart rate, so this strip is drawn at 75 bpm, and the caption says so.
+
+**The peak-exercise strip** uses the exercise-test fields:
+- **Maximum heart rate (`thalach`)** sets the beat spacing: 1500 ÷ bpm millimetres between beats. At fast rates everything except the QRS shortens, as on a real ECG.
+- **ST depression (`oldpeak`)** sets how far the ST segment sits below the dashed baseline, 80 ms after the QRS. A negative value is drawn above the baseline.
+- **ST slope (`slope`)** sets the segment's shape:
+  - upsloping starts lower and rises
+  - flat stays level
+  - downsloping starts higher and falls
+- The ST segment is drawn in red, so the eye goes straight to what these fields measure.
+
+`tests/test_ecg.py` checks the drawing's accuracy:
+- beat spacing matches the heart rate
+- the ST segment ends at exactly the ST depression and slopes the right way
+- each beat returns to the baseline
 
 ---
 

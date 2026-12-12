@@ -8,6 +8,7 @@ import pandas as pd
 import streamlit as st
 
 from src.db import log_prediction
+from src.ecg import REST_BPM, exercise_shape, rest_shape, strip_svg
 from src.explain import explain, make_explainer
 from src.suggestions import risk_band, suggestions
 
@@ -210,6 +211,24 @@ def technical(r: dict, bundle: dict):
                 f"would miss more of them. From {pct(hi)} counts as high.")
 
 
+def ecg_section(p: dict):
+    st.subheader("The ECG values, illustrated")
+    st.caption("Drawn to scale on ECG paper from the values entered. Each small square is 0.04 seconds wide and "
+               "0.1 mV tall; the step at the start of each strip is the standard 1 mV size marker. This shows what "
+               "the values mean. It is not this patient's real ECG.")
+    rest = {0: "a normal trace",
+            1: "an ST-T wave abnormality, so the ST segment sits slightly low and the T wave is upside down",
+            2: "left ventricular hypertrophy, so the spikes are extra tall from a thickened heart wall"}[p["restecg"]]
+    st.image(strip_svg(REST_BPM, **rest_shape(p["restecg"])), width="stretch", alt="Illustrated resting ECG strip",
+             caption=f"At rest: {rest}. Drawn at {REST_BPM} bpm, because the data has no resting heart rate.")
+    d = p["oldpeak"]
+    level = "on the baseline" if d == 0 else f"{abs(d):.1f} mm {'below' if d > 0 else 'above'} the dashed baseline"
+    st.image(strip_svg(p["thalach"], highlight_st=True, **exercise_shape(d, p["slope"], p["restecg"])),
+             width="stretch", alt="Illustrated ECG strip at peak exercise",
+             caption=f"At peak exercise: {p['thalach']} bpm. The ST segment (red) is {level} and "
+                     f"{FIELDS['slope']['options'][p['slope']].lower()}.")
+
+
 def show_result(r: dict):
     bundle, _ = load_model()
     st.html(monitor_html(r["prob"], r["band"], bundle["threshold"], bundle["high_risk"]))
@@ -220,6 +239,8 @@ def show_result(r: dict):
                "The six biggest are shown.")
     st.altair_chart(drivers_chart(r), width="stretch")
     st.caption("This shows what influenced the model, not medical causes.")
+
+    ecg_section(r["patient"])
 
     st.subheader("Suggestions")
     st.markdown("\n".join(f"- {s}" for s in suggestions(r["patient"])))
