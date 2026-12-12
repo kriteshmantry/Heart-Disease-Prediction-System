@@ -1,3 +1,18 @@
+# Clinical light theme: ECG-paper colours shared with the website (website/app/globals.css).
 [theme]
-base = "dark"
-primaryColor = "#ff4b4b"
+base = "light"
+primaryColor = "#c41e3a"
+backgroundColor = "#fdf6f3"
+secondaryBackgroundColor = "#ffffff"
+textColor = "#1a2238"
+borderColor = "#e6cfc9"
+showWidgetBorder = true
+baseRadius = "6px"
+buttonRadius = "6px"
+redColor = "#c41e3a"
+blueColor = "#2463c9"
+greenColor = "#22693f"
+yellowColor = "#8a5a00"
+orangeColor = "#8a5a00"
+font = "Archivo:https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&display=swap"
+headingFontWeights = [850, 800, 700, 700, 600, 600]

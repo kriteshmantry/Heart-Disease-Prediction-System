@@ -1,0 +1,50 @@
+/* Extras the theme can't set: condensed headings, the ECG-paper header and the risk monitor. Colours match the website. */
+h1, h2, h3 { font-stretch: 62%; }
+
+.hdp-hero {
+  background-color: #fdf6f3;
+  background-image:
+    linear-gradient(#efbcb3 1px, transparent 1px),
+    linear-gradient(90deg, #efbcb3 1px, transparent 1px),
+    linear-gradient(#f7ddd7 1px, transparent 1px),
+    linear-gradient(90deg, #f7ddd7 1px, transparent 1px);
+  background-size: 40px 40px, 40px 40px, 8px 8px, 8px 8px;
+  border: 1px solid #efbcb3;
+  border-radius: 6px;
+  padding: 1.75rem 1.75rem 0;
+  overflow: hidden;
+  color: #1a2238;
+}
+.hdp-hero h1 {
+  font-size: clamp(2.25rem, 5vw, 3.75rem); font-weight: 850; line-height: 1; margin: 0; padding: 0; color: #1a2238;
+}
+.hdp-hero p { font-size: 1.125rem; line-height: 1.45; max-width: 54ch; margin: 0.75rem 0 0; }
+/* One heartbeat (P wave, QRS spike, T wave) tiled across the width. CSS, because st.html strips inline SVG. */
+.hdp-trace {
+  height: 80px; margin: 0.75rem -1.75rem 0;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 100'%3E%3Cpath d='M0,60 L30,60 q12,-12 24,0 L84,60 l6,8 l10,-52 l10,62 l8,-18 L150,60 q20,-22 40,0 L240,60' fill='none' stroke='%231a2238' stroke-width='2.25' stroke-linejoin='round'/%3E%3C/svg%3E") repeat-x left center / auto 100%;
+}
+
+.hdp-monitor { border: 1px solid #efbcb3; border-radius: 6px; padding: 1.25rem 1.25rem 1rem; background: #ffffff; color: #1a2238; }
+.hdp-label { font-weight: 600; font-size: 0.875rem; color: #5b6275; }
+.hdp-row { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 0.5rem 1rem; }
+.hdp-value { font-stretch: 62%; font-weight: 850; font-size: 5rem; line-height: 0.95; font-variant-numeric: tabular-nums; }
+.hdp-band { font-weight: 700; padding: 0.3rem 0.7rem; border-radius: 4px; color: #ffffff; margin-bottom: 0.5rem; }
+.hdp-low .hdp-band { background: #22693f; }
+.hdp-moderate .hdp-band { background: #8a5a00; }
+.hdp-high .hdp-band { background: #c41e3a; }
+
+.hdp-track { position: relative; display: flex; height: 10px; margin-top: 1.25rem; }
+.hdp-zone { display: block; height: 100%; }
+.hdp-zone.low { background: #b9dcc5; border-radius: 5px 0 0 5px; }
+.hdp-zone.moderate { background: #f0d49b; margin-left: 2px; }
+.hdp-zone.high { background: #efb0b8; flex: 1; margin-left: 2px; border-radius: 0 5px 5px 0; }
+.hdp-marker {
+  position: absolute; top: -6px; width: 4px; height: 22px; margin-left: -2px;
+  background: #1a2238; border-radius: 2px; box-shadow: 0 0 0 2px #ffffff;
+}
+.hdp-ticks { position: relative; height: 1.4rem; font-size: 0.75rem; color: #5b6275; font-variant-numeric: tabular-nums; }
+.hdp-ticks span { position: absolute; top: 0.3rem; transform: translateX(-50%); }
+.hdp-ticks span:first-child { transform: none; }
+.hdp-ticks span:last-child { transform: translateX(-100%); }
+.hdp-note { font-size: 0.875rem; color: #5b6275; margin: 0.25rem 0 0; }

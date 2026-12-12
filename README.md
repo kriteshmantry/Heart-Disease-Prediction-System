@@ -8,7 +8,9 @@ Estimates a patient's risk of heart disease from 13 routine clinical measurement
 
 **Stack:** Python · Pandas · scikit-learn · XGBoost · SHAP · PostgreSQL · SQLAlchemy · FastAPI · Next.js · Streamlit · Docker · pytest
 
-> **Website:** a Next.js site with the project showcase and a live risk estimate, backed by a FastAPI prediction service ([docs/website.md](docs/website.md)). The Streamlit app is in progress ([docs/app_blueprint.md](docs/app_blueprint.md)).
+> **Two front ends:**
+> - **Streamlit app:** a risk check with plain-language results, and an optional breakdown of how the model reached each number ([docs/app.md](docs/app.md)).
+> - **Next.js website:** the project showcase and a live risk estimate, backed by a FastAPI prediction service ([docs/website.md](docs/website.md)).
 
 ---
 
@@ -76,7 +78,8 @@ Each stage is explained in detail in [`docs/`](docs/):
 - [cleaning & preprocessing cheatsheet](docs/cleaning_preprocessing_cheatsheet.md)
 - [training](docs/stage5_training.md)
 - [evaluation](docs/stage6_evaluation.md)
-- [app blueprint](docs/app_blueprint.md)
+- [app blueprint](docs/app_blueprint.md) and [the app as built](docs/app.md)
+- [website](docs/website.md)
 
 The exploratory analysis is in [notebooks/01_eda.ipynb](notebooks/01_eda.ipynb).
 
@@ -94,8 +97,10 @@ src/
   explain.py       per-patient SHAP contributions, grouped back to the 13 form fields
   suggestions.py   risk bands + rule-based wellness tips
   api.py           FastAPI prediction service used by the website
+app.py             Streamlit app entry point (navigation, disclaimer)
+app_pages/         Streamlit pages: risk check, how it works, styles
 website/           Next.js site: showcase + live risk estimate
-tests/             pytest suite (35 tests)
+tests/             pytest suite (38 tests)
 notebooks/         EDA
 reports/           metrics JSON + figures
 docs/              stage-by-stage explanations
@@ -127,7 +132,12 @@ pytest -q
 
 Without Postgres, the project falls back to a local SQLite file (`hdp.db`).
 
-**4. Website**
+**4. Streamlit app**
+```powershell
+streamlit run app.py                        # then open http://localhost:8501
+```
+
+**5. Website**
 ```powershell
 python -m uvicorn src.api:app --port 8000   # prediction API
 cd website; npm install; npm run dev        # then open http://localhost:3000
