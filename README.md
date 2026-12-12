@@ -6,9 +6,9 @@ Estimates a patient's risk of heart disease from 13 routine clinical measurement
 - explains each prediction with **SHAP**
 - logs every prediction to **PostgreSQL**
 
-**Stack:** Python · Pandas · scikit-learn · XGBoost · SHAP · PostgreSQL · SQLAlchemy · Streamlit · Docker · pytest
+**Stack:** Python · Pandas · scikit-learn · XGBoost · SHAP · PostgreSQL · SQLAlchemy · FastAPI · Next.js · Streamlit · Docker · pytest
 
-> The Streamlit app is in progress; [docs/app_blueprint.md](docs/app_blueprint.md) describes it. The data pipeline, model, explanations and database layer are complete and tested.
+> **Website:** a Next.js site with the project showcase and a live risk estimate, backed by a FastAPI prediction service ([docs/website.md](docs/website.md)). The Streamlit app is in progress ([docs/app_blueprint.md](docs/app_blueprint.md)).
 
 ---
 
@@ -93,7 +93,9 @@ src/
   evaluate.py      model choice, threshold tuning, test set, SHAP summary → models/model.joblib
   explain.py       per-patient SHAP contributions, grouped back to the 13 form fields
   suggestions.py   risk bands + rule-based wellness tips
-tests/             pytest suite (29 tests)
+  api.py           FastAPI prediction service used by the website
+website/           Next.js site: showcase + live risk estimate
+tests/             pytest suite (35 tests)
 notebooks/         EDA
 reports/           metrics JSON + figures
 docs/              stage-by-stage explanations
@@ -124,6 +126,12 @@ pytest -q
 ```
 
 Without Postgres, the project falls back to a local SQLite file (`hdp.db`).
+
+**4. Website**
+```powershell
+python -m uvicorn src.api:app --port 8000   # prediction API
+cd website; npm install; npm run dev        # then open http://localhost:3000
+```
 
 ---
 
