@@ -140,10 +140,7 @@ input:invalid { border-color: var(--red); }
 .actions { display: flex; flex-wrap: wrap; gap: 0.75rem; }
 
 /* Result: reads like a bedside monitor */
-.readout {
-  position: sticky; top: 1rem; background: var(--white); border: 1px solid var(--rule); border-radius: 6px; padding: 1.5rem;
-}
-@media (max-width: 860px) { .readout { position: static; } }
+.readout { background: var(--white); border: 1px solid var(--rule); border-radius: 6px; padding: 1.5rem; }
 .readout h3 { margin-top: 1.75rem; }
 .empty-title { font-stretch: var(--narrow); font-weight: 800; font-size: var(--step-2); margin: 0 0 0.5rem; }
 .empty p { color: var(--muted); }
@@ -188,6 +185,10 @@ input:invalid { border-color: var(--red); }
 .driver-bar .up { left: 50%; background: var(--red); border-radius: 0 4px 4px 0; }
 .driver-bar .down { right: 50%; background: var(--blue); border-radius: 4px 0 0 4px; }
 .driver-value { text-align: right; font-variant-numeric: tabular-nums; }
+
+.strip { margin: 1rem 0 0; padding: 0; border: 0; background: none; }   /* the strip draws its own frame */
+.strip img { display: block; width: 100%; height: auto; border: 1px solid var(--grid-major); border-radius: 4px; }
+.strip figcaption { font-size: var(--step--1); color: var(--muted); margin-top: 0.4rem; }
 
 .tips { padding-left: 1.2rem; margin: 0.5rem 0 0; }
 .tips li { margin-bottom: 0.5rem; }

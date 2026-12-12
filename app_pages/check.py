@@ -8,7 +8,7 @@ import pandas as pd
 import streamlit as st
 
 from src.db import log_prediction
-from src.ecg import REST_BPM, exercise_shape, rest_shape, strip_svg
+from src.ecg import strips
 from src.explain import explain, make_explainer
 from src.suggestions import risk_band, suggestions
 
@@ -216,17 +216,8 @@ def ecg_section(p: dict):
     st.caption("Drawn to scale on ECG paper from the values entered. Each small square is 0.04 seconds wide and "
                "0.1 mV tall; the step at the start of each strip is the standard 1 mV size marker. This shows what "
                "the values mean. It is not this patient's real ECG.")
-    rest = {0: "a normal trace",
-            1: "an ST-T wave abnormality, so the ST segment sits slightly low and the T wave is upside down",
-            2: "left ventricular hypertrophy, so the spikes are extra tall from a thickened heart wall"}[p["restecg"]]
-    st.image(strip_svg(REST_BPM, **rest_shape(p["restecg"])), width="stretch", alt="Illustrated resting ECG strip",
-             caption=f"At rest: {rest}. Drawn at {REST_BPM} bpm, because the data has no resting heart rate.")
-    d = p["oldpeak"]
-    level = "on the baseline" if d == 0 else f"{abs(d):.1f} mm {'below' if d > 0 else 'above'} the dashed baseline"
-    st.image(strip_svg(p["thalach"], highlight_st=True, **exercise_shape(d, p["slope"], p["restecg"])),
-             width="stretch", alt="Illustrated ECG strip at peak exercise",
-             caption=f"At peak exercise: {p['thalach']} bpm. The ST segment (red) is {level} and "
-                     f"{FIELDS['slope']['options'][p['slope']].lower()}.")
+    for s in strips(p):
+        st.image(s["svg"], width="stretch", alt=f"Illustrated ECG strip, {s['title'].lower()}", caption=s["caption"])
 
 
 def show_result(r: dict):

@@ -31,6 +31,10 @@ def test_predict_returns_full_result(client, saved):
     assert body["base_value"] + sum(c["value"] for c in body["contributions"]) == pytest.approx(
         body["probability"], abs=2e-3)
     assert saved == [PATIENT]
+    rest, exercise = body["ecg"]
+    assert rest["svg"].startswith("<svg") and exercise["svg"].startswith("<svg")
+    assert exercise["caption"] == ("At peak exercise: 150 bpm. The ST segment (red) is 1.0 mm below the dashed "
+                                   "baseline and upsloping.")
 
 
 @pytest.mark.parametrize("bad", [{"age": 500}, {"cp": 4}, {"thal": 0}, {"chol": "high"}])

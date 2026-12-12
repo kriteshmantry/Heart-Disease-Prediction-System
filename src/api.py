@@ -13,6 +13,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 
 from src.db import log_prediction
+from src.ecg import strips
 from src.explain import LABELS, explain, make_explainer
 from src.suggestions import risk_band, suggestions
 
@@ -87,4 +88,5 @@ def predict(patient: Patient, background: BackgroundTasks):
         "base_value": round(base, 4),
         "contributions": [{"field": f, "label": LABELS[f], "value": round(float(contrib[f]), 4)} for f in order],
         "suggestions": suggestions(p),
+        "ecg": strips(p),   # illustrative strips: [{title, svg, caption}], drawn from the inputs
     }

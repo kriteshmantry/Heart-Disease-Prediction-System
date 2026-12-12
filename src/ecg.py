@@ -79,3 +79,24 @@ def exercise_shape(oldpeak: float, slope: int, restecg: int) -> dict:
     """ST depression and slope at peak exercise. A thickened heart wall (LVH) keeps its tall spikes."""
     lvh = {k: v for k, v in rest_shape(restecg).items() if k in ("r", "s")}
     return {"st": -oldpeak, "slope": slope, **lvh}
+
+
+REST_TEXT = {0: "a normal trace",
+             1: "an ST-T wave abnormality, so the ST segment sits slightly low and the T wave is upside down",
+             2: "left ventricular hypertrophy, so the spikes are extra tall from a thickened heart wall"}
+SLOPE_TEXT = {0: "upsloping", 1: "flat", 2: "downsloping"}
+
+
+def strips(p: dict) -> list[dict]:
+    """The two strips for a patient (form codes), each with a caption saying what it shows. Used by the app and the API."""
+    d = p["oldpeak"]
+    level = "on the baseline" if d == 0 else f"{abs(d):.1f} mm {'below' if d > 0 else 'above'} the dashed baseline"
+    return [
+        {"title": "At rest", "svg": strip_svg(REST_BPM, **rest_shape(p["restecg"])),
+         "caption": f"At rest: {REST_TEXT[p['restecg']]}. Drawn at {REST_BPM} bpm, because the data has no resting "
+                    "heart rate."},
+        {"title": "At peak exercise",
+         "svg": strip_svg(p["thalach"], highlight_st=True, **exercise_shape(d, p["slope"], p["restecg"])),
+         "caption": f"At peak exercise: {p['thalach']} bpm. The ST segment (red) is {level} and "
+                    f"{SLOPE_TEXT[p['slope']]}."},
+    ]

@@ -1,8 +1,10 @@
 "use client";
 
+import Image from "next/image";
 import { useRef, useState } from "react";
 
 type Contribution = { field: string; label: string; value: number };
+type Strip = { title: string; svg: string; caption: string };
 type Result = {
   probability: number;
   risk_band: "Low" | "Moderate" | "High";
@@ -11,6 +13,7 @@ type Result = {
   base_value: number;
   contributions: Contribution[];
   suggestions: string[];
+  ecg: Strip[];
 };
 
 type Option = [value: number, label: string];
@@ -234,6 +237,21 @@ function ResultView({ r }: { r: Result }) {
         ))}
       </ul>
       <p className="small">This shows what influenced the model, not medical causes.</p>
+
+      <h3>The ECG values, illustrated</h3>
+      <p className="small">
+        Drawn to scale on ECG paper from the values entered. Each small square is 0.04 seconds wide and 0.1 mV tall;
+        the step at the start of each strip is the standard 1 mV size marker. This shows what the values mean. It is
+        not this patient&apos;s real ECG.
+      </p>
+      {r.ecg.map((s) => (
+        <figure key={s.title} className="strip">
+          {/* Drawn by the API (src/ecg.py) from the inputs; shown as an image, so the SVG can't run scripts. */}
+          <Image src={`data:image/svg+xml;utf8,${encodeURIComponent(s.svg)}`} alt={`Illustrated ECG strip, ${s.title.toLowerCase()}`}
+            width={600} height={180} unoptimized />
+          <figcaption>{s.caption}</figcaption>
+        </figure>
+      ))}
 
       <h3>Suggestions</h3>
       <ul className="tips">

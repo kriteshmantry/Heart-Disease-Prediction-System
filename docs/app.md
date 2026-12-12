@@ -20,7 +20,7 @@ streamlit run app.py      # from the project root, then open http://localhost:85
 | `app.py` | Entry point. Sets up the page, loads the stylesheet, adds the top navigation, and shows the disclaimer and credit on every page. |
 | `app_pages/check.py` | The risk check page: the form, the result, and the optional technical breakdown. |
 | `app_pages/how_it_works.py` | The technical page. Every number on it is read from `reports/metrics.json` and `reports/cv_results.json`. |
-| `src/ecg.py` | Draws the illustrative ECG strips as SVG. |
+| `src/ecg.py` | Draws the illustrative ECG strips as SVG and writes their captions (`strips()`). The website's API uses the same function. |
 | `app_pages/style.css` | The few styles the theme can't set: condensed headings, the ECG-paper header, and the risk monitor. |
 | `.streamlit/config.toml` | The theme: colours, font, borders and corner radius. |
 | `tests/test_app.py` | Runs the app headlessly with Streamlit's `AppTest`. |

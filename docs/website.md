@@ -32,7 +32,7 @@ Browser ──► Next.js site (website/)          port 3000
 | Endpoint | What it does |
 |---|---|
 | `GET /health` | Returns the model name and version; useful to check the deployment is up |
-| `POST /predict` | Takes the 13 inputs and returns the probability, risk band, cut-offs, SHAP contributions (largest first) and suggestions |
+| `POST /predict` | Takes the 13 inputs and returns the probability, risk band, cut-offs, SHAP contributions (largest first), suggestions, and two illustrative ECG strips (`ecg`: a list of `{title, svg, caption}`) |
 | `GET /docs` | FastAPI's automatic interactive documentation |
 
 **Input validation is the trust boundary.** The `Patient` model (Pydantic) rejects anything outside the allowed codes and ranges with a `422` error before it reaches the model. The ranges are the same as the database's CHECK constraints, so a value the API accepts can always be stored.
@@ -41,8 +41,10 @@ Browser ──► Next.js site (website/)          port 3000
 
 **The model loads once,** at startup (`lru_cache` + the `lifespan` hook). A missing `models/model.joblib` makes the API fail at startup with a clear error, instead of failing on the first visitor.
 
+**The ECG strips are drawn by the API.** The API calls `strips()` from `src/ecg.py`, the same function the Streamlit app uses. The website and the app therefore show identical drawings and captions, and the drawing logic exists only once. [app.md](app.md#the-ecg-illustrated) explains what each strip shows and how it is drawn to scale. The site displays each strip as an image (an SVG `data:` URL via `next/image` with `unoptimized`), so the SVG can never run scripts on the page.
+
 **Tests:** `tests/test_api.py`
-- a full prediction, checking that the SHAP values add up to the probability
+- a full prediction, checking that the SHAP values add up to the probability and that both ECG strips come back with the right caption
 - four kinds of invalid input are rejected
 - a database failure still returns a result
 
@@ -82,6 +84,8 @@ Browser ──► Next.js site (website/)          port 3000
   - the risk band
   - a 0–100% scale showing the 45% and 60% cut-offs and where this patient falls
   - a diverging bar chart of the six biggest SHAP contributions, in percentage points
+  - two ECG strips drawn to scale from the entered values (rest and peak exercise), with the ST segment in red
+- **The result panel scrolls with the page.** It used to stay pinned while the form scrolled. With the ECG strips it is taller than the screen, and a pinned panel that tall would hide its own bottom half.
 - **Accessibility:**
   - real form controls: radio groups and selects
   - visible keyboard focus
