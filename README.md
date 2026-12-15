@@ -9,7 +9,7 @@ Estimates a patient's risk of heart disease from 13 routine clinical measurement
 **Stack:** Python · Pandas · scikit-learn · XGBoost · SHAP · PostgreSQL · SQLAlchemy · FastAPI · Next.js · Streamlit · Docker · pytest
 
 > **Two front ends:**
-> - **Streamlit app:** a risk check with plain-language results, ECG strips illustrated from the patient's values, and an optional breakdown of how the model reached each number ([docs/app.md](docs/app.md)).
+> - **Streamlit app:** a risk check with plain-language results, ECG strips illustrated from the patient's values, an optional breakdown of how the model reached each number, and a history of saved estimates ([docs/app.md](docs/app.md)).
 > - **Next.js website:** the project showcase and a live risk estimate, backed by a FastAPI prediction service ([docs/website.md](docs/website.md)).
 
 ---
@@ -99,9 +99,9 @@ src/
   api.py           FastAPI prediction service used by the website
   ecg.py           illustrative ECG strips drawn to scale from the form's values
 app.py             Streamlit app entry point (navigation, disclaimer)
-app_pages/         Streamlit pages: risk check, how it works, styles
+app_pages/         Streamlit pages: risk check, history, how it works; shared fields; styles
 website/           Next.js site: showcase + live risk estimate
-tests/             pytest suite (46 tests)
+tests/             pytest suite (49 tests)
 notebooks/         EDA
 reports/           metrics JSON + figures
 docs/              stage-by-stage explanations

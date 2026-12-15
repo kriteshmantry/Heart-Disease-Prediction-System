@@ -10,6 +10,7 @@ st.html(Path(__file__).parent / "app_pages" / "style.css")
 
 page = st.navigation([
     st.Page("app_pages/check.py", title="Risk check", icon=":material/monitor_heart:", default=True),
+    st.Page("app_pages/history.py", title="History", icon=":material/history:"),
     st.Page("app_pages/how_it_works.py", title="How it works", icon=":material/menu_book:"),
 ], position="top")
 page.run()
