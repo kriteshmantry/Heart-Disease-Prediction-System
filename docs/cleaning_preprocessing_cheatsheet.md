@@ -71,7 +71,8 @@ On test data or new patients you call **only `transform`**. Calling `fit` on the
 ### A9. Scaling (standardization)
 - `StandardScaler` converts each value to **z = (x − mean) / std**. Afterwards each column has mean 0 and standard deviation 1.
 - **Why:** cholesterol is in the hundreds and ST depression is around 0–6. Logistic Regression would otherwise treat bigger numbers as more important, and it trains faster on scaled data.
-- **Tree models (Random Forest, XGBoost) don't need scaling**, because they split on thresholds. Scaling does no harm, though, so we keep one shared preprocessor for all three models.
+- **Tree models (Random Forest, XGBoost) don't need scaling**, because they split on thresholds. Scaling does no harm, though, so we keep one shared preprocessor for the tree models and Logistic Regression.
+- **The SVM does need scaling**: it measures distances between patients, so a column in large units would dominate. Its preprocessor also fills missing numbers with **iterative imputation**, which predicts each missing value from the patient's other numbers instead of using the median.
 
 ### A10. One-hot encoding
 Each category becomes its own 0/1 column:

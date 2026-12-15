@@ -1,5 +1,7 @@
 # Stage 6: Evaluation: choosing the final model and testing it
 
+> **Update, December 2026:** the shipped model is now an SVM, chosen by the same F2 rule. Its cut-off is 0.44 and its test results are recall 0.941, precision 0.807, accuracy 0.842 and ROC-AUC 0.914. This page records the original Random Forest evaluation; [model_switch_svm.md](model_switch_svm.md) has the SVM's.
+
 **Script:** `src/evaluate.py`. Run it after Stage 5 with `python -m src.evaluate`.
 **Outputs:**
 - `models/model.joblib`: the final model the app will load. It is not in git; the command above rebuilds it.

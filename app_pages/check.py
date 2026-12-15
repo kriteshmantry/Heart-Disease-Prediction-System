@@ -116,26 +116,30 @@ def drivers_chart(r: dict, n: int = 6) -> alt.LayerChart:
 def technical(r: dict, bundle: dict):
     metrics, cv = reports()
     pipe, p, c = bundle["pipeline"], r["patient"], r["contrib"]
-    forest = pipe.named_steps["model"]
+    model = pipe.named_steps["model"]                    # SVM wrapped in its probability calibration
+    svm = model.calibrated_classifiers_[0].estimator
     t, hi = bundle["threshold"], bundle["high_risk"]
 
-    st.markdown(f"**The model.** A random forest of {forest.n_estimators} decision trees, each at most "
-                f"{forest.max_depth} questions deep, trained on {cv['train_size']} patients. Each tree makes its own "
-                f"estimate and the model reports their average. Model version {bundle['model_version']}.")
+    st.markdown(f"**The model.** A support vector machine (SVM) trained on {cv['train_size']} patients. It draws a "
+                f"smooth, curved boundary between patients with and without heart disease; {svm.n_support_.sum()} of "
+                f"the training patients, the support vectors, fix where that boundary lies. Model version "
+                f"{bundle['model_version']}.")
 
     st.markdown(f"**1. Your answers become model input.** Numbers are standardised (0 is the training average, 1 is "
                 f"one standard deviation above it). Each category becomes its own yes/no column, so the 13 answers "
-                f"become {forest.n_features_in_} columns.")
+                f"become {svm.n_features_in_} columns.")
     df = pd.DataFrame([p])[bundle["features"]].astype(float)
     names = [n.split("__", 1)[1].removesuffix(".0") for n in pipe[:-1].get_feature_names_out()]
     st.dataframe(pd.DataFrame(pipe[:-1].transform(df), columns=names).round(2), hide_index=True)
 
-    st.markdown(f"**2. The trees combine.** Averaged across all {forest.n_estimators} trees, the estimate is "
-                f"**{r['prob']:.1%}**.")
+    st.markdown(f"**2. Distance becomes a probability.** The SVM scores how far this patient sits from the boundary, "
+                f"and on which side. A small logistic curve fitted during training (Platt scaling) turns that score "
+                f"into the estimate: **{r['prob']:.1%}**.")
 
     st.markdown(f"**3. SHAP splits the estimate.** SHAP compares this patient with 100 reference patients from the "
-                f"training data. Starting from their average ({r['base']:.1%}), it credits each answer with its share "
-                f"of the difference, so the effects add up to the estimate.")
+                f"training data. Starting from their average ({r['base']:.1%}), it switches the answers from the "
+                f"reference values to this patient's in many different orders and credits each answer with its "
+                f"average share of the difference, so the effects add up to the estimate.")
     st.dataframe(pd.DataFrame({
         "Measurement": [FIELDS[f]["label"] for f in c.index],
         "Answer": [shown(f, p[f]) for f in c.index],

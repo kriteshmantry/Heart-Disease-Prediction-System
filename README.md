@@ -2,9 +2,9 @@
 
 [![Tests](https://github.com/kriteshmantry/Heart-Disease-Prediction-System/actions/workflows/tests.yml/badge.svg)](https://github.com/kriteshmantry/Heart-Disease-Prediction-System/actions/workflows/tests.yml)
 
-Estimates a patient's risk of heart disease from 13 routine clinical measurements. It uses the UCI Heart Disease dataset (920 patients, 4 hospitals) and compares Logistic Regression, Random Forest and XGBoost with **recall-first** evaluation: missing a sick patient costs more than a false alarm. The final model:
+Estimates a patient's risk of heart disease from 13 routine clinical measurements. It uses the UCI Heart Disease dataset (920 patients, 4 hospitals) and compares Logistic Regression, Random Forest, XGBoost and an SVM with **recall-first** evaluation: missing a sick patient costs more than a false alarm. The final model:
 
-- catches **92% of sick patients** on a held-out test set (ROC-AUC 0.91)
+- catches **94% of sick patients** on a held-out test set, at 81% precision (ROC-AUC 0.91)
 - explains each prediction with **SHAP**
 - logs every prediction to **PostgreSQL**
 
@@ -20,7 +20,7 @@ Estimates a patient's risk of heart disease from 13 routine clinical measurement
 |---|---|
 | <img src="docs/images/website_result.png" alt="Website risk estimate with SHAP bars and ECG strips" width="420"> | <img src="docs/images/app_check.png" alt="Streamlit risk check with result, SHAP chart, ECG strips and suggestions" width="420"> |
 
-Both show the sample patient: a 22% estimate (low risk), what moved it, ECG strips drawn from the values entered, and suggestions.
+Both show the sample patient: a 4% estimate (low risk), what moved it, ECG strips drawn from the values entered, and suggestions.
 
 ---
 
@@ -31,22 +31,26 @@ Both show the sample patient: a 22% estimate (low risk), what moved it, ECG stri
 | Model | F2 | Recall | Precision | ROC-AUC | Accuracy |
 |---|---|---|---|---|---|
 | Logistic Regression | 0.835 ± 0.022 | 0.842 | 0.809 | 0.873 | 0.800 |
-| **Random Forest** | **0.855 ± 0.021** | **0.867** | 0.810 | 0.873 | 0.812 |
+| Random Forest | 0.855 ± 0.021 | 0.867 | 0.810 | 0.873 | 0.812 |
 | XGBoost | 0.839 ± 0.027 | 0.847 | 0.807 | 0.874 | 0.802 |
+| **SVM** (RBF kernel, iterative imputation) | **0.865 ± 0.026** | **0.877** | **0.823** | **0.881** | **0.826** |
 
-Models were ranked by **F2**, which weights recall twice as much as precision. Random Forest was chosen *before* the test set was used.
+Models were ranked by **F2**, which weights recall twice as much as precision. The SVM was chosen on these training-set scores, *before* its test results were seen. It replaced the Random Forest in December 2026; [docs/model_switch_svm.md](docs/model_switch_svm.md) explains why.
 
 ### Final model on the untouched test set (184 patients)
 
-The decision threshold was tuned to **0.45** using out-of-fold predictions on the training set only, aiming for 90% recall.
+The decision threshold was tuned to **0.44** using out-of-fold predictions on the training set only, aiming for 90% recall.
 
-| | Threshold 0.50 | **Tuned 0.45** |
-|---|---|---|
-| Recall | 0.873 | **0.922** |
-| Precision | 0.824 | 0.790 |
-| Missed sick patients | 13 | **8** |
-| False alarms | 19 | 25 |
-| ROC-AUC | 0.907 | 0.907 |
+| | Threshold 0.50 | **Tuned 0.44** | Previous model (Random Forest, tuned 0.45) |
+|---|---|---|---|
+| Recall | 0.912 | **0.941** | 0.922 |
+| Precision | 0.823 | **0.807** | 0.790 |
+| Accuracy | 0.842 | **0.842** | 0.821 |
+| Missed sick patients | 9 | **6** | 8 |
+| False alarms | 20 | **23** | 25 |
+| ROC-AUC | 0.914 | **0.914** | 0.907 |
+
+The test set had already been used once, for the Random Forest, so the SVM's numbers are a second look at the same 184 patients. Nothing was tuned on them.
 
 ![Confusion matrices](reports/figures/confusion_matrix.png)
 ![ROC and precision-recall curves](reports/figures/roc_pr_curves.png)
@@ -55,7 +59,9 @@ The decision threshold was tuned to **0.45** using out-of-fold predictions on th
 
 ![SHAP feature importance](reports/figures/shap_summary.png)
 
-Chest pain type, exercise-induced angina, max heart rate and ST depression drive most predictions. This matches what the exploratory analysis found. Cholesterol and blood pressure matter much less in this dataset.
+Chest pain type and the number of major vessels narrowed drive most predictions, followed by sex, exercise-induced angina and ST depression. This matches what the exploratory analysis found. Cholesterol and blood pressure matter much less in this dataset.
+
+The SVM has no tree structure, so the explanations use **Permutation SHAP**, which works for any model. It takes about a second per patient and its contributions still add up exactly to the estimate.
 
 ---
 
@@ -68,9 +74,9 @@ Kaggle CSV ──► PostgreSQL (patients_raw) ──► clean() ──► strat
                             ▼
    Pipeline: impute → scale / one-hot → model      (fit inside each CV fold: no leakage)
                             │
-   GridSearchCV × 3 models, ranked by F2  ──►  Random Forest
+   GridSearchCV × 4 models, ranked by F2  ──►  SVM
                             │
-   Threshold tuned on out-of-fold probabilities  ──►  0.45
+   Threshold tuned on out-of-fold probabilities  ──►  0.44
                             │
    One-time test on the held-out 20%  ──►  model.joblib (+ threshold + SHAP background)
                             │
@@ -80,14 +86,15 @@ Kaggle CSV ──► PostgreSQL (patients_raw) ──► clean() ──► strat
 **Data decisions worth knowing:**
 - **Combining 4 hospitals and recoding.** The source file has 920 patients from 4 hospitals with text categories. They are mapped to the numeric codes of the classic 303-row Cleveland format. Cholesterol and blood pressure values of `0` are really missing and are treated as such. 2 duplicate rows are dropped.
 - **No hospital or "was-missing" features.** The hospital column, and flags marking missing values, are deliberately left out. Missingness mostly identifies *which hospital* a patient came from: the Swiss hospital has 100% missing cholesterol and 93% disease. A model using it would learn the hospital, not the patient.
-- **Risk bands:** Low below 0.45, Moderate from 0.45 to 0.60, High at 0.60 and above. Every patient the model flags is shown as at least Moderate.
-- **Limitation:** only 194 of the 918 patients are women. Test recall for women was 7 of 8: too few cases to judge fairly.
+- **Risk bands:** Low below 0.44, Moderate from 0.44 to 0.60, High at 0.60 and above. Every patient the model flags is shown as at least Moderate.
+- **Limitation:** only 194 of the 918 patients are women. Test recall for women was 6 of 8 (the Random Forest caught 7 of 8): too few cases to judge fairly.
 
 Each stage is explained in detail in [`docs/`](docs/):
 - [feature dictionary](docs/feature_dictionary.md)
 - [cleaning & preprocessing cheatsheet](docs/cleaning_preprocessing_cheatsheet.md)
 - [training](docs/stage5_training.md)
 - [evaluation](docs/stage6_evaluation.md)
+- [switching to the SVM](docs/model_switch_svm.md)
 - [app blueprint](docs/app_blueprint.md) and [the app as built](docs/app.md)
 - [website](docs/website.md)
 
@@ -102,7 +109,7 @@ src/
   db.py            SQLAlchemy engine + `predictions` table (CHECK constraints) + log_prediction()
   load_data.py     CSV → PostgreSQL `patients_raw`
   preprocess.py    clean(), feature groups, ColumnTransformer
-  train.py         GridSearchCV for LR / RF / XGBoost → reports/cv_results.json
+  train.py         GridSearchCV for LR / RF / XGBoost / SVM → reports/cv_results.json
   evaluate.py      model choice, threshold tuning, test set, SHAP summary → models/model.joblib
   explain.py       per-patient SHAP contributions, grouped back to the 13 form fields
   suggestions.py   risk bands + rule-based wellness tips

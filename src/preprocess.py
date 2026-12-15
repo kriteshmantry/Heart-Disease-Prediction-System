@@ -11,7 +11,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 from sklearn.compose import ColumnTransformer
-from sklearn.impute import MissingIndicator, SimpleImputer
+from sklearn.impute import IterativeImputer, MissingIndicator, SimpleImputer
 from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import OneHotEncoder, StandardScaler
 
@@ -65,14 +65,18 @@ def split_xy(df: pd.DataFrame) -> tuple[pd.DataFrame, pd.Series]:
     return df[FEATURES], df[TARGET]
 
 
-def build_preprocessor(indicator_cols: tuple[str, ...] = ()) -> ColumnTransformer:
+def build_preprocessor(indicator_cols: tuple[str, ...] = (), impute: str = "median") -> ColumnTransformer:
     """Imputation, scaling and one-hot encoding. Must be fitted on the training split only.
 
     indicator_cols: columns that also get a 0/1 "was missing" flag (the ca/thal/slope experiment).
     Never pass chol or fbs: in this data their missingness mostly identifies the Swiss hospital.
+    impute: "median" fills a missing number with the training median; "iterative" predicts it from
+    the patient's other numbers (used by the SVM).
     """
+    num_imputer = (IterativeImputer(random_state=42, max_iter=20) if impute == "iterative"
+                   else SimpleImputer(strategy="median"))
     transformers = [
-        ("num", Pipeline([("impute", SimpleImputer(strategy="median")),
+        ("num", Pipeline([("impute", num_imputer),
                           ("scale", StandardScaler())]), NUMERIC),
         ("cat", Pipeline([("impute", SimpleImputer(strategy="most_frequent")),
                           ("onehot", OneHotEncoder(handle_unknown="ignore"))]), CATEGORICAL),

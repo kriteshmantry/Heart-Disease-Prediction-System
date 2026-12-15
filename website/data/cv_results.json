@@ -40,7 +40,7 @@
         "best_f2_with_flags": 0.8482
       },
       "configs_tried": 8,
-      "seconds": 5.0
+      "seconds": 6.3
     },
     "random_forest": {
       "best_params": {
@@ -79,7 +79,7 @@
         "best_f2_with_flags": 0.8524
       },
       "configs_tried": 18,
-      "seconds": 5.5
+      "seconds": 7.7
     },
     "xgboost": {
       "best_params": {
@@ -119,7 +119,46 @@
         "best_f2_with_flags": 0.8408
       },
       "configs_tried": 24,
-      "seconds": 4.6
+      "seconds": 4.4
+    },
+    "svm": {
+      "best_params": {
+        "model__estimator__C": 3.0,
+        "model__estimator__gamma": 0.03,
+        "missing_flags": false
+      },
+      "cv": {
+        "f2": {
+          "mean": 0.8651,
+          "std": 0.0265
+        },
+        "recall": {
+          "mean": 0.8768,
+          "std": 0.0222
+        },
+        "precision": {
+          "mean": 0.8234,
+          "std": 0.0554
+        },
+        "f1": {
+          "mean": 0.8485,
+          "std": 0.0369
+        },
+        "roc_auc": {
+          "mean": 0.8806,
+          "std": 0.0473
+        },
+        "accuracy": {
+          "mean": 0.8256,
+          "std": 0.0471
+        }
+      },
+      "missing_flag_experiment": {
+        "best_f2_without_flags": 0.8651,
+        "best_f2_with_flags": 0.865
+      },
+      "configs_tried": 40,
+      "seconds": 5.1
     }
   }
 }

@@ -1,4 +1,4 @@
-"""Stage 5: train, tune and compare Logistic Regression, Random Forest and XGBoost.
+"""Stage 5: train, tune and compare Logistic Regression, Random Forest, XGBoost and an SVM.
 
 Everything here uses the TRAINING split only (80%). The test split is reserved for Stage 6.
 Run from the project root:  python -m src.train
@@ -10,11 +10,13 @@ from pathlib import Path
 import joblib
 import numpy as np
 import pandas as pd
+from sklearn.calibration import CalibratedClassifierCV
 from sklearn.ensemble import RandomForestClassifier
 from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import fbeta_score, make_scorer
 from sklearn.model_selection import GridSearchCV, StratifiedKFold, train_test_split
 from sklearn.pipeline import Pipeline
+from sklearn.svm import SVC
 from xgboost import XGBClassifier
 
 from src.preprocess import build_preprocessor, clean, split_xy
@@ -70,6 +72,15 @@ def candidates() -> dict:
                                               n_jobs=1))]),
             {"prep": prep_options, "model__max_depth": [2, 3, 4],
              "model__learning_rate": [0.03, 0.1], "model__n_estimators": [200, 400]},
+        ),
+        # An SVM gives a score, not a probability: Platt scaling (a logistic curve fitted on held-out folds)
+        # turns the score into one. ensemble=False keeps a single SVM trained on all training rows.
+        "svm": (
+            Pipeline([("prep", build_preprocessor(impute="iterative")),
+                      ("model", CalibratedClassifierCV(SVC(), method="sigmoid", ensemble=False))]),
+            {"prep": [build_preprocessor(impute="iterative"), build_preprocessor(INDICATOR_COLS, impute="iterative")],
+             "model__estimator__C": [0.1, 0.3, 1.0, 3.0, 10.0],
+             "model__estimator__gamma": ["scale", 0.01, 0.03, 0.1]},
         ),
     }
 

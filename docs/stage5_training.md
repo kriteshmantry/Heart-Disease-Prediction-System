@@ -1,5 +1,7 @@
 # Stage 5 — Training & Comparing the Three Models
 
+> **Update, December 2026:** an SVM (support vector machine) with iterative imputation was added as a fourth candidate. It beat all three models below on F2 (0.865) and is now the shipped model. This page records the original three-model comparison; [model_switch_svm.md](model_switch_svm.md) covers the SVM, its settings and its results.
+
 What was done in Stage 5, why, and what the results mean. The code is [`src/train.py`](../src/train.py) and the raw results are in [`reports/cv_results.json`](../reports/cv_results.json).
 
 Run it yourself (from the project root, with the Postgres container running):

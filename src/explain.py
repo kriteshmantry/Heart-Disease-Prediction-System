@@ -13,9 +13,14 @@ LABELS = {
 }
 
 
+SEED = 42
+
+
 def make_explainer(bundle):
-    # model_output="probability": contributions are in probability units and add up to the prediction.
-    return shap.TreeExplainer(bundle["pipeline"][-1], bundle["background"], model_output="probability")
+    """Permutation SHAP works for any model (the SVM has no tree structure to read). It explains the
+    disease probability, so contributions are in probability units and add up to the prediction."""
+    model = bundle["pipeline"][-1]
+    return shap.PermutationExplainer(lambda Z: model.predict_proba(Z)[:, 1], bundle["background"], seed=SEED)
 
 
 def field_of(column: str) -> str:
@@ -27,6 +32,9 @@ def field_of(column: str) -> str:
 def explain(explainer, pipeline, patient: pd.DataFrame) -> tuple[float, pd.Series]:
     """Returns (base value, contribution per form field) for one patient."""
     prep = pipeline[:-1]
+    # shortcut: Permutation SHAP draws from numpy's global RNG and only seeds it once, so reseed per call to give
+    # the same patient the same bars; two requests at the same instant could interleave and differ slightly.
+    np.random.seed(SEED)
     sv = explainer(prep.transform(patient))
     values, base = sv.values[0], sv.base_values[0]
     if values.ndim == 2:            # some shap versions return both classes: keep "disease"

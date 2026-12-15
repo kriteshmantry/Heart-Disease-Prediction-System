@@ -62,7 +62,7 @@ Browser ──► Next.js site (website/)          port 3000
 | `scripts/sync-data.mjs` | Copies `reports/metrics.json`, `reports/cv_results.json` and three figures into the site before `dev` and `build` |
 | `data/`, `public/figures/` | Those copies. They're committed, so a host that only sees `website/` can still build. |
 
-**The numbers on the page are never typed by hand.** The results table, the "94 of 102" figures and the hero's "92%" are all read from the copied JSON. Retrain the model and run `npm run build`, and the site updates itself.
+**The numbers on the page are never typed by hand.** The results table, the "94 of 102" figures and the hero's "94%" are all read from the copied JSON. Retrain the model and run `npm run build`, and the site updates itself.
 
 ### Design
 
@@ -82,7 +82,7 @@ Browser ──► Next.js site (website/)          port 3000
 - **The result panel reads like a bedside monitor:**
   - a large percentage
   - the risk band
-  - a 0–100% scale showing the 45% and 60% cut-offs and where this patient falls
+  - a 0–100% scale showing the 44% and 60% cut-offs and where this patient falls
   - a diverging bar chart of the six biggest SHAP contributions, in percentage points
   - two ECG strips drawn to scale from the entered values (rest and peak exercise), with the ST segment in red
 - **The result panel scrolls with the page.** It used to stay pinned while the form scrolled. With the ECG strips it is taller than the screen, and a pinned panel that tall would hide its own bottom half.

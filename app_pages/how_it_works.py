@@ -11,7 +11,8 @@ metrics = json.loads((ROOT / "reports" / "metrics.json").read_text())
 cv = json.loads((ROOT / "reports" / "cv_results.json").read_text())
 t, d = metrics["test_tuned"], metrics["test_default_0.5"]
 tc, dc = t["confusion"], d["confusion"]
-NAMES = {"logistic_regression": "Logistic Regression", "random_forest": "Random Forest", "xgboost": "XGBoost"}
+NAMES = {"logistic_regression": "Logistic Regression", "random_forest": "Random Forest", "xgboost": "XGBoost",
+         "svm": "SVM"}
 
 STEPS = [
     ("Load", "920 patient records from four hospitals go into PostgreSQL, so every later step reads the same data."),
@@ -19,8 +20,9 @@ STEPS = [
               "missing values, and duplicates are dropped. 918 patients remain."),
     ("Hold out", f"A fifth of the patients ({metrics['test_size']}) are set aside and not looked at again until the "
                  "final test."),
-    ("Train", "Logistic Regression, Random Forest and XGBoost are tuned with 5-fold cross-validation and ranked by F2, "
-              "a score that counts catching sick patients twice as much as avoiding false alarms."),
+    ("Train", "Logistic Regression, Random Forest, XGBoost and an SVM (support vector machine) are tuned with 5-fold "
+              "cross-validation and ranked by F2, a score that counts catching sick patients twice as much as "
+              "avoiding false alarms."),
     ("Set the cut-off", f"The risk level that counts as \"flag this patient\" is lowered from 50% to "
                         f"{metrics['threshold']:.0%}, so the model catches at least {metrics['target_recall']:.0%} of "
                         "sick patients in training."),
@@ -58,7 +60,7 @@ with models:
         "patient costs far more than a follow-up test. **ROC-AUC** measures how well the scores rank sick patients "
         "above healthy ones, whatever the cut-off.\n\n"
         f"The {NAMES[metrics['model']]} won on F2. Its chosen settings: "
-        + ", ".join(f"`{k.removeprefix('model__')} = {v}`" for k, v in params.items() if k.startswith("model__")) + ".")
+        + ", ".join(f"`{k.split('__')[-1]} = {v}`" for k, v in params.items() if k.startswith("model__")) + ".")
 
 with results:
     st.markdown(f"The chosen model at the {metrics['threshold']:.0%} cut-off, on the {metrics['test_size']} patients "
@@ -88,9 +90,9 @@ with drivers:
         "SHAP (SHapley Additive exPlanations) splits each estimate into one contribution per answer. It starts from "
         "the average estimate for 100 reference patients and asks how much each answer moved this patient away from "
         "it. The contributions always add up to the estimate.\n\n"
-        "Averaged over the test patients, chest pain type matters most, followed by chest pain during exercise, "
-        "maximum heart rate and ST depression. Cholesterol and blood pressure, often thought of first, carry little "
-        "weight in this data.")
+        "Averaged over the test patients, chest pain type matters most, followed by the number of major vessels "
+        "narrowed, sex, chest pain during exercise and ST depression. Cholesterol and blood pressure, often thought "
+        "of first, carry little weight in this data.")
     st.image(FIG / "shap_summary.png", width=700,
              caption="Average size of each measurement's effect on the estimate, as a probability (0.10 = 10 points).")
 

@@ -30,7 +30,7 @@ def test_sample_patient_gets_low_risk_and_is_saved(saved):
     at = submit(AppTest.from_file(APP, default_timeout=60).run())
     assert not at.exception
     r = at.session_state["result"]
-    assert r["band"] == "Low" and r["prob"] == pytest.approx(0.22, abs=0.01)
+    assert r["band"] == "Low" and r["prob"] == pytest.approx(0.04, abs=0.01)
     assert r["base"] + r["contrib"].sum() == pytest.approx(r["prob"], abs=1e-3)
     assert saved == [(r["patient"], "Low")]
     assert any(e.label == "How the model reached this number" for e in at.expander)

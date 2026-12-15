@@ -18,14 +18,15 @@ const MODEL_NAMES: Record<string, string> = {
   logistic_regression: "Logistic Regression",
   random_forest: "Random Forest",
   xgboost: "XGBoost",
+  svm: "SVM",
 };
 
 const STEPS = [
   ["Load", "920 patient records from four hospitals go into PostgreSQL, so every later step reads the same data."],
   ["Clean", "Text categories become numeric codes, impossible zeros in cholesterol and blood pressure become missing values, and duplicates are dropped. 918 patients remain."],
   ["Hold out", "A fifth of the patients (184) are set aside and not looked at again until the final test."],
-  ["Train", "Logistic Regression, Random Forest and XGBoost are tuned with 5-fold cross-validation and ranked by F2, a score that counts catching sick patients twice as much as avoiding false alarms."],
-  ["Set the cut-off", "The risk level that counts as \"flag this patient\" is lowered from 50% to 45%, so the model catches at least 90% of sick patients in training."],
+  ["Train", "Logistic Regression, Random Forest, XGBoost and an SVM (support vector machine) are tuned with 5-fold cross-validation and ranked by F2, a score that counts catching sick patients twice as much as avoiding false alarms."],
+  ["Set the cut-off", "The risk level that counts as \"flag this patient\" is lowered from 50% to 44%, so the model catches at least 90% of sick patients in training."],
   ["Test once", "The chosen model meets the 184 held-out patients for the first time."],
   ["Explain", "SHAP splits every estimate into how much each answer pushed it up or down."],
 ] as const;
@@ -107,7 +108,7 @@ export default function Home() {
           <div className="wrap">
             <h2>Results</h2>
 
-            <h3>Three models compared</h3>
+            <h3>Four models compared</h3>
             <p className="section-lede">Five-fold cross-validation on the 734 training patients. Higher is better.</p>
             <div className="table-scroll">
               <table>
@@ -150,21 +151,21 @@ export default function Home() {
             </p>
 
             <figure>
-              <Image src="/figures/confusion_matrix.png" alt="Confusion matrices at the default 50% and tuned 45% cut-offs. Missed sick patients drop from 13 to 8; false alarms rise from 19 to 25."
+              <Image src="/figures/confusion_matrix.png" alt="Confusion matrices at the default 50% and tuned 44% cut-offs. Missed sick patients drop from 9 to 6; false alarms rise from 20 to 23."
                 width={1350} height={600} sizes="(max-width: 960px) 100vw, 960px" />
             </figure>
             <figure>
-              <Image src="/figures/roc_pr_curves.png" alt="ROC curve with an area of 0.907 and precision-recall curve, with the 45% cut-off marked on both."
+              <Image src="/figures/roc_pr_curves.png" alt="ROC curve with an area of 0.914 and precision-recall curve, with the 44% cut-off marked on both."
                 width={1500} height={630} sizes="(max-width: 960px) 100vw, 960px" />
             </figure>
 
             <h3>What the model relies on</h3>
             <p>
-              Chest pain type matters most, followed by chest pain during exercise, maximum heart rate and ST depression.
+              Chest pain type matters most, followed by the number of major vessels narrowed, sex, chest pain during exercise and ST depression.
               Cholesterol and blood pressure, often thought of first, carry little weight in this data.
             </p>
             <figure className="narrow">
-              <Image src="/figures/shap_summary.png" alt="Average influence of each measurement on the estimate. Chest pain type is largest at about 12 points; fasting blood sugar is smallest."
+              <Image src="/figures/shap_summary.png" alt="Average influence of each measurement on the estimate. Chest pain type is largest at about 12 points, then major vessels at about 10; fasting blood sugar is smallest."
                 width={1050} height={750} sizes="(max-width: 700px) 100vw, 700px" />
             </figure>
 

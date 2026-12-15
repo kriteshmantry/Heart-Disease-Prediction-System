@@ -47,9 +47,12 @@ def test_shap_adds_up_to_probability():
     bundle = joblib.load(MODEL)
     df = pd.DataFrame([HEALTHY])[bundle["features"]].astype(float)
     prob = bundle["pipeline"].predict_proba(df)[0, 1]
-    base, contrib = explain(make_explainer(bundle), bundle["pipeline"], df)
+    explainer = make_explainer(bundle)
+    base, contrib = explain(explainer, bundle["pipeline"], df)
     assert set(contrib.index) == set(FEATURES)
     assert base + contrib.sum() == pytest.approx(prob, abs=1e-3)
+    # the app and API reuse one explainer: the same patient must get the same bars every time
+    pd.testing.assert_series_equal(explain(explainer, bundle["pipeline"], df)[1], contrib)
 
 
 def test_log_prediction_writes_a_row(tmp_path):

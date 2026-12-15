@@ -37,7 +37,7 @@ The app uses the same visual identity as the website, so the two read as one pro
 - **ECG paper.** The page background is the pale pink of ECG paper. The header has the paper's 1 mm and 5 mm grid, with a heartbeat trace (P wave, QRS spike, T wave) running along the bottom.
 - **Cardiac red and clinical blue.** Red (`#c41e3a`) is used for actions and for anything that raises risk. Blue (`#2463c9`) is used for anything that lowers risk.
 - **Risk bands.** Each band has its own colour: green for low, amber for moderate and red for high. Each badge also says the band in words, so the meaning never depends on colour alone.
-- **A bedside-monitor readout.** The estimate is shown as one large number with its band, above a scale. The scale marks the 45% and 60% cut-offs and where this patient falls.
+- **A bedside-monitor readout.** The estimate is shown as one large number with its band, above a scale. The scale marks the 44% and 60% cut-offs and where this patient falls.
 - **One typeface.** The app uses Archivo, loaded from Google Fonts, with condensed headings.
 
 The theme is set in `.streamlit/config.toml`. The extra styles live in one small CSS file.
@@ -92,8 +92,8 @@ The data has no resting heart rate, so this strip is drawn at 75 bpm, and the ca
   - Long choices are dropdowns.
   - Numbers have fixed limits, so values the database would reject can't be entered.
 - **Starts filled in.** The form begins with the video's sample patient, and "Reset to sample patient" brings it back.
-- **The result sits beside the form** on wide screens. A confirmation line under the button ("Estimate ready: 22%, low risk") tells phone users the result is below.
-- **A result in sentences first.** Before any chart, the result is spelled out, for example: "An average patient scores 55%. This patient's answers bring the estimate to 22%. Pushed it up most: cholesterol (250 mg/dl)…"
+- **The result sits beside the form** on wide screens. A confirmation line under the button ("Estimate ready: 4%, low risk") tells phone users the result is below.
+- **A result in sentences first.** Before any chart, the result is spelled out, for example: "An average patient scores 55%. This patient's answers bring the estimate to 4%…"
 - **Entries are kept between pages.** If you leave the risk check page and come back, the form shows the last patient you checked again.
 - **A database outage doesn't block the result.** The prediction is saved after the result is on screen. If saving fails, a short notice says so and the result stays.
 
@@ -106,20 +106,20 @@ Technical content sits behind one click, so curious users can find it and casual
 **On the result: the "How the model reached this number" panel.** It walks through the estimate in four steps:
 
 1. **Your answers become model input.** It shows the actual 22-column row the model receives. Numbers are standardised, and each category becomes its own yes/no (one-hot) column.
-2. **The trees combine.** The model is a random forest of 300 trees, each at most 8 levels deep. Their averaged estimate is the probability.
+2. **Distance becomes a probability.** The model is an SVM: a curved boundary between patients with and without heart disease, fixed by its support vectors. The patient's distance from that boundary is turned into a probability by Platt scaling, a small logistic curve fitted during training.
 3. **SHAP splits the estimate.** A table lists every one of the 13 answers with:
    - the code sent to the model
    - its effect in percentage points
    - a running total from the average patient (about 55%) to this patient's estimate
 
-   The effects add up to the estimate.
-4. **The risk band.** It explains why the cut-off is 44.8% rather than 50%: the cut-off is tuned so the model flags at least 90% of patients with heart disease.
+   The effects add up to the estimate. They come from Permutation SHAP, which tries the answers in many orders; it works for any model and takes about a second.
+4. **The risk band.** It explains why the cut-off is 43.7% rather than 50%: the cut-off is tuned so the model flags at least 90% of patients with heart disease.
 
 **The "How it works" page.** It starts with the seven build steps as a numbered list, plus a note on why the hospital is left out. Five tabs follow:
 
 | Tab | Contents |
 |---|---|
-| Models compared | Cross-validation scores for all three models, what recall, precision, F2 and ROC-AUC mean, and the chosen settings |
+| Models compared | Cross-validation scores for all four models, what recall, precision, F2 and ROC-AUC mean, and the chosen settings |
 | Test results | Patients caught, missed and false alarms, the cut-off trade-off, the confusion matrices, the ROC and precision-recall curves, and results by sex |
 | What the model relies on | What SHAP is, plus the SHAP importance chart |
 | The data | Where the data came from, plus the EDA figures |
@@ -171,7 +171,7 @@ form (13 answers)
 
 `tests/test_app.py` runs the real app with Streamlit's `AppTest`. The database is replaced by a stub, so the tests don't need Postgres.
 
-- The sample patient gets about 22%, Low. The SHAP effects add up to the estimate, the row is handed to the database, and the technical panel exists.
+- The sample patient gets about 4%, Low. The SHAP effects add up to the estimate, the row is handed to the database, and the technical panel exists.
 - With the database failing, the result still appears and the "couldn't be saved" notice shows.
 - The "How it works" page loads without errors.
 - History, using a throwaway SQLite database:
