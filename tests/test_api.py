@@ -43,7 +43,7 @@ def test_rejects_invalid_input(client, bad):
 
 
 def test_public_mode_saves_nothing(client, saved, monkeypatch):
-    monkeypatch.setattr(api, "PUBLIC", True)
+    monkeypatch.setenv("HDP_PUBLIC", "1")
     assert client.post("/predict", json=PATIENT).status_code == 200
     assert saved == []
 

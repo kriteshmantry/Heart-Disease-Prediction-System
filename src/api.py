@@ -12,7 +12,7 @@ from fastapi import BackgroundTasks, FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 
-from src.db import PUBLIC, log_prediction
+from src.db import log_prediction, public
 from src.ecg import strips
 from src.explain import LABELS, explain, make_explainer
 from src.suggestions import risk_band, suggestions
@@ -77,7 +77,7 @@ def predict(patient: Patient, background: BackgroundTasks):
     band = risk_band(prob, bundle["threshold"], bundle["high_risk"])
     base, contrib = explain(explainer, bundle["pipeline"], df)
     # Saved after the response is sent: a slow or down database never delays or blocks the answer.
-    if not PUBLIC:
+    if not public():
         background.add_task(log_safely, p, prob, band, bundle)
 
     order = contrib.abs().sort_values(ascending=False).index

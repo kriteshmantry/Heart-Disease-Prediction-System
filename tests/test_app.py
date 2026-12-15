@@ -49,12 +49,22 @@ def test_database_failure_still_shows_the_result(monkeypatch):
 
 @needs_model
 def test_public_mode_saves_nothing(saved, monkeypatch):
-    monkeypatch.setattr(src.db, "PUBLIC", True)
+    monkeypatch.setenv("HDP_PUBLIC", "1")
     at = submit(AppTest.from_file(APP, default_timeout=60).run())
     assert not at.exception and at.session_state["result"]["band"] == "Low"
     assert saved == []
     assert any("Nothing you enter here is saved." in c.value for c in at.caption)
     with pytest.raises(ValueError, match="Could not find a navigation page"):   # History isn't in the menu
+        at.switch_page("app_pages/history.py")
+
+
+def test_streamlit_secret_turns_on_public_mode(monkeypatch):
+    monkeypatch.setenv("HDP_PUBLIC", "")   # so the value the app copies in is undone after the test
+    at = AppTest.from_file(APP, default_timeout=60)
+    at.secrets["HDP_PUBLIC"] = "1"         # how Streamlit Community Cloud passes it
+    at.run()
+    assert not at.exception
+    with pytest.raises(ValueError, match="Could not find a navigation page"):
         at.switch_page("app_pages/history.py")
 
 
