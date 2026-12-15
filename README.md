@@ -12,6 +12,14 @@ Estimates a patient's risk of heart disease from 13 routine clinical measurement
 > - **Streamlit app:** a risk check with plain-language results, ECG strips illustrated from the patient's values, an optional breakdown of how the model reached each number, and a history of saved estimates ([docs/app.md](docs/app.md)).
 > - **Next.js website:** the project showcase and a live risk estimate, backed by a FastAPI prediction service ([docs/website.md](docs/website.md)).
 
+![Website home page](docs/images/website_home.png)
+
+| Website: live risk estimate | Streamlit app: risk check |
+|---|---|
+| <img src="docs/images/website_result.png" alt="Website risk estimate with SHAP bars and ECG strips" width="420"> | <img src="docs/images/app_check.png" alt="Streamlit risk check with result, SHAP chart, ECG strips and suggestions" width="420"> |
+
+Both show the sample patient: a 22% estimate (low risk), what moved it, ECG strips drawn from the values entered, and suggestions.
+
 ---
 
 ## Results
