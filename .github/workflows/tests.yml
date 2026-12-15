@@ -1,0 +1,19 @@
+name: Tests
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  pytest:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.14"
+          cache: pip
+      - run: pip install -r requirements.txt
+      # The raw CSV and the trained model aren't in the repo, so tests that need them are skipped here.
+      # No DATABASE_URL is set, so the code falls back to SQLite.
+      - run: python -m pytest -q -rs

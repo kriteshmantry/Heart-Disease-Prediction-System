@@ -9,6 +9,8 @@ import src.db
 from app_pages.fields import SAMPLE
 
 APP = str(Path(__file__).resolve().parents[1] / "app.py")
+needs_model = pytest.mark.skipif(not (Path(APP).parent / "models" / "model.joblib").exists(),
+                                 reason="run python -m src.evaluate first")
 
 
 @pytest.fixture
@@ -23,6 +25,7 @@ def submit(at):
     return at.run()
 
 
+@needs_model
 def test_sample_patient_gets_low_risk_and_is_saved(saved):
     at = submit(AppTest.from_file(APP, default_timeout=60).run())
     assert not at.exception
@@ -33,6 +36,7 @@ def test_sample_patient_gets_low_risk_and_is_saved(saved):
     assert any(e.label == "How the model reached this number" for e in at.expander)
 
 
+@needs_model
 def test_database_failure_still_shows_the_result(monkeypatch):
     def down(*_):
         raise ConnectionError

@@ -1,5 +1,7 @@
 # Heart Disease Prediction System
 
+[![Tests](https://github.com/kriteshmantry/Heart-Disease-Prediction-System/actions/workflows/tests.yml/badge.svg)](https://github.com/kriteshmantry/Heart-Disease-Prediction-System/actions/workflows/tests.yml)
+
 Estimates a patient's risk of heart disease from 13 routine clinical measurements. It uses the UCI Heart Disease dataset (920 patients, 4 hospitals) and compares Logistic Regression, Random Forest and XGBoost with **recall-first** evaluation: missing a sick patient costs more than a false alarm. The final model:
 
 - catches **92% of sick patients** on a held-out test set (ROC-AUC 0.91)
@@ -140,6 +142,8 @@ pytest -q
 ```
 
 Without Postgres, the project falls back to a local SQLite file (`hdp.db`).
+
+GitHub Actions runs the tests on every push ([`.github/workflows/tests.yml`](.github/workflows/tests.yml)). The dataset and the trained model aren't in the repo, so the 14 tests that need them are skipped there and run locally once you've done steps 2 and 3.
 
 **4. Streamlit app**
 ```powershell
