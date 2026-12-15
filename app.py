@@ -1,9 +1,17 @@
 """Streamlit app. Run from the project root:  streamlit run app.py"""
+import os
 from pathlib import Path
 
 import streamlit as st
 
-from src.db import PUBLIC
+# Streamlit Community Cloud passes settings as secrets, not environment variables: copy the public-mode
+# switch across before src.db reads it.
+try:
+    os.environ.setdefault("HDP_PUBLIC", str(st.secrets.get("HDP_PUBLIC", "")))
+except Exception:   # no secrets file, as when running locally
+    pass
+
+from src.db import PUBLIC  # noqa: E402  (must come after the secret is copied)
 
 REPO = "https://github.com/kriteshmantry/Heart-Disease-Prediction-System"
 
