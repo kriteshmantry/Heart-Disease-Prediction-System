@@ -3,16 +3,21 @@ from pathlib import Path
 
 import streamlit as st
 
+from src.db import PUBLIC
+
 REPO = "https://github.com/kriteshmantry/Heart-Disease-Prediction-System"
 
 st.set_page_config(page_title="Heart Disease Risk Check", page_icon=":material/cardiology:", layout="wide")
 st.html(Path(__file__).parent / "app_pages" / "style.css")
 
-page = st.navigation([
+pages = [
     st.Page("app_pages/check.py", title="Risk check", icon=":material/monitor_heart:", default=True),
     st.Page("app_pages/history.py", title="History", icon=":material/history:"),
     st.Page("app_pages/how_it_works.py", title="How it works", icon=":material/menu_book:"),
-], position="top")
+]
+if PUBLIC:   # online: nothing is saved, so there's no history to show
+    pages.pop(1)
+page = st.navigation(pages, position="top")
 page.run()
 
 st.divider()

@@ -8,7 +8,7 @@ import pandas as pd
 import streamlit as st
 
 from app_pages.fields import FIELDS, GROUPS, SAMPLE, shown
-from src.db import log_prediction
+from src.db import PUBLIC, log_prediction
 from src.ecg import strips
 from src.explain import explain, make_explainer
 from src.suggestions import risk_band, suggestions
@@ -212,7 +212,8 @@ with form_col:
             for i, (name, f) in enumerate(fields.items()):
                 with cols[i % 2]:
                     field_input(name, f)
-        st.caption("The values filled in are a sample patient. The question mark next to each field explains what it means.")
+        st.caption("The values filled in are a sample patient. The question mark next to each field explains what it means."
+                   + (" Nothing you enter here is saved." if PUBLIC else ""))
         with st.container(horizontal=True):
             submitted = st.form_submit_button("Estimate risk", type="primary", icon=":material/monitor_heart:")
             st.form_submit_button("Reset to sample patient", type="tertiary", on_click=reset)
@@ -230,7 +231,7 @@ with result_col:
             st.markdown("Fill in the patient's results and select **Estimate risk**. You can start from the sample "
                         "patient that is already filled in.")
 
-if submitted:   # after the result is on screen, so a slow or stopped database never holds it up
+if submitted and not PUBLIC:   # after the result is on screen, so a slow or stopped database never holds it up
     r = st.session_state.result
     try:
         log_prediction(r["patient"], r["prob"], r["band"], load_model()[0])

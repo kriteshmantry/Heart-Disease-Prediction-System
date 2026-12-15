@@ -13,6 +13,10 @@ DATABASE_URL = os.getenv("DATABASE_URL", "sqlite:///hdp.db")
 
 engine = create_engine(DATABASE_URL, pool_pre_ping=True)
 
+# Public deployments set HDP_PUBLIC=1: nothing visitors enter is saved, and the app hides its History page,
+# which would otherwise show every visitor's entries to everyone.
+PUBLIC = os.getenv("HDP_PUBLIC") == "1"
+
 
 class Base(DeclarativeBase):
     pass

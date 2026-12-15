@@ -42,6 +42,12 @@ def test_rejects_invalid_input(client, bad):
     assert client.post("/predict", json=PATIENT | bad).status_code == 422
 
 
+def test_public_mode_saves_nothing(client, saved, monkeypatch):
+    monkeypatch.setattr(api, "PUBLIC", True)
+    assert client.post("/predict", json=PATIENT).status_code == 200
+    assert saved == []
+
+
 def test_database_down_still_answers(client, monkeypatch):
     def boom(*a, **k):
         raise ConnectionError("db down")

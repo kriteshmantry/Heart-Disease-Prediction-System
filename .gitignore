@@ -14,6 +14,8 @@ data/raw/*
 data/processed/*
 models/*
 !**/.gitkeep
+# The shipped model is committed (112 KB) so the hosted app and API can load it; candidates stay local.
+!models/model.joblib
 
 # Local SQLite fallback DB
 *.db

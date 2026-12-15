@@ -1,0 +1,22 @@
+# The prediction API as a Vercel project (Root Directory: deploy/vercel-api).
+# Only what the API needs, pinned to the versions the model was trained with, so the bundle stays small.
+[project]
+name = "hdp-api"
+version = "1.0.0"
+requires-python = ">=3.14"
+dependencies = [
+    "fastapi==0.168.0",
+    "joblib==1.6.0",
+    "numpy==2.5.5",
+    "pandas==3.1.2",
+    "python-dotenv==1.2.4",
+    "scikit-learn==1.10.0",
+    "shap==0.54.1",
+    "SQLAlchemy==2.1.10",
+]
+
+[tool.vercel]
+entrypoint = "main:app"
+
+[tool.vercel.scripts]
+build = "python copy_source.py"
