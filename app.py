@@ -4,10 +4,8 @@ from pathlib import Path
 
 import streamlit as st
 
-from src.db import public
-
 # Streamlit Community Cloud passes settings as secrets, not environment variables: copy the public-mode
-# switch across so src.db.public() sees it.
+# switch across so src.db.public() sees it (online, estimates aren't saved).
 try:
     if "HDP_PUBLIC" in st.secrets:
         os.environ["HDP_PUBLIC"] = str(st.secrets["HDP_PUBLIC"])
@@ -19,14 +17,10 @@ REPO = "https://github.com/kriteshmantry/Heart-Disease-Prediction-System"
 st.set_page_config(page_title="Heart Disease Risk Check", page_icon=":material/cardiology:", layout="wide")
 st.html(Path(__file__).parent / "app_pages" / "style.css")
 
-pages = [
+page = st.navigation([
     st.Page("app_pages/check.py", title="Risk check", icon=":material/monitor_heart:", default=True),
-    st.Page("app_pages/history.py", title="History", icon=":material/history:"),
     st.Page("app_pages/how_it_works.py", title="How it works", icon=":material/menu_book:"),
-]
-if public():   # online: nothing is saved, so there's no history to show
-    pages.pop(1)
-page = st.navigation(pages, position="top")
+], position="top")
 page.run()
 
 st.divider()

@@ -114,12 +114,6 @@ Open http://localhost:3000. Start Docker Desktop and run `docker start hdp-postg
 
 ---
 
-## Deploying (later)
+## Deploying
 
-| Piece | Where | Settings |
-|---|---|---|
-| Website | Vercel (free) | Root directory `website`, environment variable `API_URL=<your API's URL>` |
-| API | Render or Railway (free tier), started with `uvicorn src.api:app --host 0.0.0.0 --port $PORT` | `ALLOWED_ORIGINS=<your site's URL>`, `DATABASE_URL=<hosted Postgres URL>` |
-| Database | Neon or Supabase (free Postgres) | the connection URL goes into the API's `DATABASE_URL` |
-
-**One decision is still needed: the model file.** `models/model.joblib` is not in git, so a hosted API can't load it. Either commit that one file (it's small; this is the simplest option), or have the host run `python -m src.train` and `python -m src.evaluate` at build time. That second option also needs the raw data.
+The site is live at https://heart-disease-prediction-system-kriteshmantry.vercel.app. How it's hosted, and how to update it, is in [deployment.md](deployment.md).

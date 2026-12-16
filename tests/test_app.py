@@ -2,11 +2,9 @@
 from pathlib import Path
 
 import pytest
-from sqlalchemy import create_engine
 from streamlit.testing.v1 import AppTest
 
 import src.db
-from app_pages.fields import SAMPLE
 
 APP = str(Path(__file__).resolve().parents[1] / "app.py")
 needs_model = pytest.mark.skipif(not (Path(APP).parent / "models" / "model.joblib").exists(),
@@ -54,8 +52,6 @@ def test_public_mode_saves_nothing(saved, monkeypatch):
     assert not at.exception and at.session_state["result"]["band"] == "Low"
     assert saved == []
     assert any("Nothing you enter here is saved." in c.value for c in at.caption)
-    with pytest.raises(ValueError, match="Could not find a navigation page"):   # History isn't in the menu
-        at.switch_page("app_pages/history.py")
 
 
 def test_streamlit_secret_turns_on_public_mode(monkeypatch):
@@ -64,8 +60,7 @@ def test_streamlit_secret_turns_on_public_mode(monkeypatch):
     at.secrets["HDP_PUBLIC"] = "1"         # how Streamlit Community Cloud passes it
     at.run()
     assert not at.exception
-    with pytest.raises(ValueError, match="Could not find a navigation page"):
-        at.switch_page("app_pages/history.py")
+    assert any("Nothing you enter here is saved." in c.value for c in at.caption)
 
 
 def test_how_it_works_page_loads():
@@ -73,33 +68,3 @@ def test_how_it_works_page_loads():
     at.switch_page("app_pages/how_it_works.py").run()
     assert not at.exception
     assert at.title[0].value == "How it works"
-
-
-def history(monkeypatch, eng):
-    monkeypatch.setattr(src.db, "engine", eng)   # a throwaway SQLite database instead of the real one
-    at = AppTest.from_file(APP, default_timeout=60).run()
-    at.switch_page("app_pages/history.py").run()
-    assert not at.exception
-    return at
-
-
-def test_history_lists_saved_estimates(monkeypatch, tmp_path):
-    eng = create_engine(f"sqlite:///{tmp_path / 'h.db'}")
-    bundle = {"model_name": "random_forest", "model_version": "test", "threshold": 0.45}
-    src.db.log_prediction(SAMPLE, 0.22, "Low", bundle, eng)
-    src.db.log_prediction(SAMPLE | {"sex": 1, "cp": 3}, 0.81, "High", bundle, eng)
-    at = history(monkeypatch, eng)
-    assert [m.value for m in at.metric] == ["2", "1", "0", "1"]   # total, low, moderate, high
-    table = at.dataframe[0].value
-    assert list(table["Risk band"]) == ["High", "Low"]           # newest first
-    assert list(table["Chest pain type"]) == ["Asymptomatic", "Typical angina"]   # codes shown as words
-
-
-def test_history_with_nothing_saved(monkeypatch, tmp_path):
-    at = history(monkeypatch, create_engine(f"sqlite:///{tmp_path / 'empty.db'}"))
-    assert any("No estimates saved yet" in m.value for m in at.markdown)
-
-
-def test_history_with_database_down(monkeypatch, tmp_path):
-    at = history(monkeypatch, create_engine(f"sqlite:///{tmp_path / 'missing' / 'h.db'}"))   # folder doesn't exist
-    assert at.warning[0].value.startswith("The prediction database isn't reachable")

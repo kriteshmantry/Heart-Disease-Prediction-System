@@ -1,9 +1,8 @@
 # The Streamlit App
 
-The app is a three-page Streamlit interface over the trained model.
+The app is a two-page Streamlit interface over the trained model.
 
 - **Risk check:** a clinician-style form for the 13 measurements. It gives the risk estimate, explains what drove it, and shows wellness suggestions.
-- **History:** every saved estimate, from this app and the website, newest first.
 - **How it works:** the project's technical side for anyone who wants it. It covers the build steps, the model comparison, the test results, what the model relies on, the data, and the limits.
 
 It follows the plan in [app_blueprint.md](app_blueprint.md) and reuses the same helpers as the website's API. The app, the API and the tests therefore all compute a prediction the same way.
@@ -20,8 +19,7 @@ streamlit run app.py      # from the project root, then open http://localhost:85
 |---|---|
 | `app.py` | Entry point. Sets up the page, loads the stylesheet, adds the top navigation, and shows the disclaimer and credit on every page. |
 | `app_pages/check.py` | The risk check page: the form, the result, and the optional technical breakdown. |
-| `app_pages/history.py` | The history page: saved estimates from the `predictions` table. |
-| `app_pages/fields.py` | The 13 form fields (labels, units, limits, options, help text), shared by the risk check and history pages. |
+| `app_pages/fields.py` | The 13 form fields (labels, units, limits, options, help text), used by the risk check page. |
 | `app_pages/how_it_works.py` | The technical page. Every number on it is read from `reports/metrics.json` and `reports/cv_results.json`. |
 | `src/ecg.py` | Draws the illustrative ECG strips as SVG and writes their captions (`strips()`). The website's API uses the same function. |
 | `app_pages/style.css` | The few styles the theme can't set: condensed headings, the ECG-paper header, and the risk monitor. |
@@ -127,26 +125,11 @@ Technical content sits behind one click, so curious users can find it and casual
 
 ---
 
-## The History page
+## Saved estimates
 
-It lists every estimate saved to the `predictions` table, from this app and the website alike, newest first.
+Locally, every estimate is saved to the `predictions` table in PostgreSQL. There's no page in the app that lists them; query the table directly if you want them. The table holds no names, only the 13 measurements and the result. The hosted app runs in public mode (`HDP_PUBLIC=1`) and saves nothing; see [deployment.md](deployment.md).
 
-- **Totals at the top:** how many estimates there are, and how many fall in each risk band.
-- **A band filter:** Low, Moderate and High buttons, so you can show only high-risk estimates, for example.
-- **A readable table:**
-  - the time, in local time
-  - the estimated risk as a bar
-  - the band
-  - every answer in words with its unit ("Non-anginal pain", "130 mm Hg"), never as a code
-  - the model version
-- **Download as CSV:** saves the rows shown, with the answers as the model's codes, ready for analysis.
-- **Clear empty and error states:**
-  - with nothing saved yet, it links to the risk check
-  - with the database down, it says how to start it (`docker start hdp-postgres`) instead of failing
-
-It shows the newest 1,000 estimates. That is plenty for a demo; paging would be the upgrade if the table grows.
-
-**Privacy:** the table holds no names, only the 13 measurements and the result. Anyone who can open the app can see this page. That is fine locally, but a public deployment would need a login on this page, or should leave the page out.
+An earlier version had a History page listing every saved estimate. It was removed in December 2026: anyone who could open the app could read everyone's entries.
 
 ---
 
@@ -174,10 +157,7 @@ form (13 answers)
 - The sample patient gets about 4%, Low. The SHAP effects add up to the estimate, the row is handed to the database, and the technical panel exists.
 - With the database failing, the result still appears and the "couldn't be saved" notice shows.
 - The "How it works" page loads without errors.
-- History, using a throwaway SQLite database:
-  - two saved estimates show newest first, with the right totals and answers in words
-  - an empty database shows the "No estimates saved yet" message
-  - an unreachable database shows the warning instead of an error
+- Public mode, switched on by the environment or by a Streamlit secret, saves nothing and says so under the form.
 
 ```powershell
 pytest tests/test_app.py -q
